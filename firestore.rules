@@ -1,0 +1,123 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isNotAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role != 'admin';
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (userId == request.auth.uid || isAdmin());
+      allow create: if signedIn() && userId == request.auth.uid;
+
+      allow update: if signedIn() && userId == request.auth.uid
+        && request.resource.data.role == resource.data.role;
+
+      allow update: if isAdmin();
+      allow delete: if false;
+
+      match /savedPlaces/{destinationId} {
+        allow read: if signedIn() && (userId == request.auth.uid || isAdmin());
+        allow create, update, delete: if signedIn() && userId == request.auth.uid;
+      }
+
+      match /savedFoods/{foodId} {
+        allow read: if signedIn() && (userId == request.auth.uid || isAdmin());
+        allow create, update, delete: if signedIn() && userId == request.auth.uid;
+      }
+
+      match /myReviews/{reviewRefId} {
+        allow read: if signedIn() && (userId == request.auth.uid || isAdmin());
+        allow create, update, delete: if signedIn() && userId == request.auth.uid;
+      }
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /foods/{foodId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /safetyTips/{tipId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /destinations/{destinationId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+
+      match /reviews/{reviewId} {
+        allow read: if true;
+
+        allow create: if signedIn()
+          && request.resource.data.userId == request.auth.uid;
+
+        allow update, delete: if isAdmin()
+          || (signedIn() && resource.data.userId == request.auth.uid);
+      }
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if signedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isNotAdmin()
+        && request.resource.data.userId == request.auth.uid;
+
+      allow update: if isAdmin();
+
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.status in ['upcoming', 'past', 'cancelled'];
+
+      allow delete: if false;
+    }
+
+    match /cabRequests/{requestId} {
+      allow read: if signedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid;
+
+      allow update: if isAdmin();
+
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.status in ['requested', 'assigned', 'completed', 'cancelled'];
+
+      allow delete: if false;
+    }
+
+    match /riderRequests/{requestId} {
+      allow read: if signedIn() && (
+        resource.data.userId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid;
+
+      allow update: if isAdmin();
+
+      allow delete: if false;
+    }
+  }
+}

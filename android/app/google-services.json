@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1041809201448",
+    "project_id": "triptrove-3bd21",
+    "storage_bucket": "triptrove-3bd21.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1041809201448:android:c571d0fcbe1fac4731581d",
+        "android_client_info": {
+          "package_name": "com.trove.trip_trove"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB1Jw7liHxmTU3rzGwMTqi3wAqoZY-pYiU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
